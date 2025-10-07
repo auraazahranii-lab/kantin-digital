@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kantin Digital Sekolah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hidden { display: none; }
+        .card-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-2xl font-bold text-blue-600">Kantin Digital</h1>
+                </div>
+                <div id="nav-info" class="flex items-center space-x-4">
+                    <!-- Info pengguna dan tombol logout akan muncul di sini -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        
+        <!-- Halaman Login -->
+        <div id="login-page">
+            <div class="bg-white p-8 rounded-lg shadow-md max-w-md mx-auto">
+                <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Login Akun</h2>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="username" class="block text-gray-700 font-medium mb-2">Username</label>
+                        <input type="text" id="username" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-gray-700 font-medium mb-2">Password</label>
+                        <input type="password" id="password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300">Login</button>
+                    <p id="login-error" class="text-red-500 text-sm mt-4 text-center"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Halaman Siswa/User -->
+        <div id="student-page" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Menu Hari Ini</h2>
+                <button id="cart-button" class="bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600 transition duration-300">
+                    Keranjang (<span id="cart-count">0</span>)
+                </button>
+            </div>
+            <div id="student-product-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Produk akan ditampilkan di sini -->
+            </div>
+        </div>
+
+        <!-- Halaman Penjual -->
+        <div id="vendor-page" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Kelola Produk & Pesanan Anda</h2>
+            <div>
+                <h3 class="text-2xl font-semibold text-gray-700 mb-4">Produk Jualan Saya</h3>
+                 <div id="vendor-product-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Produk penjual akan ditampilkan di sini -->
+                </div>
+            </div>
+            <div class="mt-12">
+                <h3 class="text-2xl font-semibold text-gray-700 mb-4">Pesanan Masuk</h3>
+                <div id="vendor-order-list" class="bg-white p-6 rounded-lg shadow-md">
+                    <!-- Pesanan untuk penjual akan ditampilkan di sini -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Halaman Admin -->
+        <div id="admin-page" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Dashboard Admin</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-700">Total Penjualan</h3>
+                    <p id="admin-total-sales" class="text-3xl font-bold text-blue-600 mt-2">Rp 0</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-700">Profit Platform (10%)</h3>
+                    <p id="admin-total-profit" class="text-3xl font-bold text-green-600 mt-2">Rp 0</p>
+                </div>
+            </div>
+            <div>
+                <h3 class="text-2xl font-semibold text-gray-700 mb-4">Semua Produk di Kantin</h3>
+                 <div id="admin-product-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Semua produk akan ditampilkan di sini -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Keranjang -->
+        <div id="cart-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-lg">
+                <h2 class="text-2xl font-bold mb-6">Keranjang Belanja</h2>
+                <div id="cart-items" class="mb-6 max-h-64 overflow-y-auto"></div>
+                <div class="border-t pt-4">
+                    <div class="flex justify-between items-center font-bold text-xl mb-6">
+                        <span>Total:</span>
+                        <span id="cart-total">Rp 0</span>
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button id="close-cart-button" class="bg-gray-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-600">Tutup</button>
+                        <button id="checkout-button" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700">Bayar Sekarang</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Edit Produk (Untuk Penjual) -->
+        <div id="edit-product-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+                <h2 class="text-2xl font-bold mb-6">Edit Produk</h2>
+                <form id="edit-product-form">
+                    <input type="hidden" id="edit-product-id">
+                    <div class="mb-4">
+                        <label for="edit-product-price" class="block text-gray-700 font-medium mb-2">Harga</label>
+                        <input type="number" id="edit-product-price" class="w-full px-4 py-2 border rounded-lg" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="edit-product-stock" class="block text-gray-700 font-medium mb-2">Stok</label>
+                        <input type="number" id="edit-product-stock" class="w-full px-4 py-2 border rounded-lg" required>
+                    </div>
+                    <div class="flex justify-end space-x-4 mt-6">
+                         <button type="button" id="close-edit-modal-button" class="bg-gray-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-600">Batal</button>
+                         <button type="submit" class="bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA DUMMY ---
+            const dummyUsers = [
+                { username: 'admin123', password: 'admin123', role: 'admin' },
+                { username: 'penjual123', password: 'penjual123', role: 'vendor' },
+                { username: 'user123', password: 'user123', role: 'student' }
+            ];
+
+            let products = [
+                { id: 1, name: 'Nasi Goreng Spesial', price: 15000, stock: 20, image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=872&auto=format&fit=crop', seller: 'penjual123' },
+                { id: 2, name: 'Mie Ayam Bakso', price: 12000, stock: 25, image: 'https://images.unsplash.com/photo-1626720496108-61844235b238?q=80&w=870&auto=format&fit=crop', seller: 'penjual123' },
+                { id: 3, name: 'Soto Ayam Lamongan', price: 10000, stock: 15, image: 'https://images.unsplash.com/photo-1599227289563-a261a0a24b3a?q=80&w=725&auto=format&fit=crop', seller: 'penjual123' },
+                { id: 4, name: 'Es Teh Manis', price: 3000, stock: 50, image: 'https://images.unsplash.com/photo-1556742053-999a4e9a7e94?q=80&w=905&auto=format&fit=crop', seller: 'penjual123' }
+            ];
+
+            let orders = [];
+
+            // --- STATE APLIKASI ---
+            let currentUser = null;
+            let cart = [];
+
+            // --- SELEKTOR DOM ---
+            const loginPage = document.getElementById('login-page');
+            const studentPage = document.getElementById('student-page');
+            const vendorPage = document.getElementById('vendor-page');
+            const adminPage = document.getElementById('admin-page');
+            const navInfo = document.getElementById('nav-info');
+            const loginForm = document.getElementById('login-form');
+            const loginError = document.getElementById('login-error');
+            const cartModal = document.getElementById('cart-modal');
+            const editProductModal = document.getElementById('edit-product-modal');
+
+            // --- FUNGSI ---
+            
+            // Fungsi untuk memformat angka menjadi Rupiah
+            function formatRupiah(number) {
+                return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+            }
+            
+            // Fungsi Login
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = e.target.username.value;
+                const password = e.target.password.value;
+                const user = dummyUsers.find(u => u.username === username && u.password === password);
+
+                if (user) {
+                    currentUser = user;
+                    updateView();
+                } else {
+                    loginError.textContent = 'Username atau password salah!';
+                }
+            });
+
+            // Fungsi Logout
+            function logout() {
+                currentUser = null;
+                cart = [];
+                updateView();
+            }
+
+            // Fungsi utama untuk memperbarui tampilan berdasarkan state
+            function updateView() {
+                // Sembunyikan semua halaman
+                loginPage.classList.add('hidden');
+                studentPage.classList.add('hidden');
+                vendorPage.classList.add('hidden');
+                adminPage.classList.add('hidden');
+                navInfo.innerHTML = '';
+
+                if (currentUser) {
+                    // Tampilkan info user dan tombol logout di navbar
+                    navInfo.innerHTML = `
+                        <span class="text-gray-700 font-medium">Selamat datang, ${currentUser.username}</span>
+                        <button id="logout-button" class="bg-red-500 text-white font-bold py-2 px-3 rounded-lg hover:bg-red-600 transition duration-300">Logout</button>
+                    `;
+                    document.getElementById('logout-button').addEventListener('click', logout);
+                    
+                    // Tampilkan halaman sesuai peran
+                    if (currentUser.role === 'student') {
+                        studentPage.classList.remove('hidden');
+                        renderStudentProducts();
+                    } else if (currentUser.role === 'vendor') {
+                        vendorPage.classList.remove('hidden');
+                        renderVendorProducts();
+                        renderVendorOrders();
+                    } else if (currentUser.role === 'admin') {
+                        adminPage.classList.remove('hidden');
+                        renderAdminDashboard();
+                    }
+                } else {
+                    // Jika tidak ada user login, tampilkan halaman login
+                    loginPage.classList.remove('hidden');
+                    loginForm.reset();
+                    loginError.textContent = '';
+                }
+            }
+            
+            // --- FUNGSI RENDER (MENAMPILKAN DATA KE HTML) ---
+
+            // Render produk untuk siswa
+            function renderStudentProducts() {
+                const productList = document.getElementById('student-product-list');
+                productList.innerHTML = '';
+                products.forEach(p => {
+                    if (p.stock > 0) {
+                        const productCard = document.createElement('div');
+                        productCard.className = 'bg-white rounded-lg shadow-md overflow-hidden';
+                        productCard.innerHTML = `
+                            <img src="${p.image}" alt="${p.name}" class="card-img">
+                            <div class="p-4">
+                                <h3 class="text-lg font-semibold">${p.name}</h3>
+                                <p class="text-gray-600 mt-1">${formatRupiah(p.price)}</p>
+                                <p class="text-sm text-gray-500">Stok: ${p.stock}</p>
+                                <button data-id="${p.id}" class="add-to-cart-btn mt-4 w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-300">Tambah ke Keranjang</button>
+                            </div>
+                        `;
+                        productList.appendChild(productCard);
+                    }
+                });
+            }
+
+            // Render produk untuk penjual
+            function renderVendorProducts() {
+                const productList = document.getElementById('vendor-product-list');
+                productList.innerHTML = '';
+                products.filter(p => p.seller === currentUser.username).forEach(p => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'bg-white rounded-lg shadow-md overflow-hidden';
+                    productCard.innerHTML = `
+                        <img src="${p.image}" alt="${p.name}" class="card-img">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold">${p.name}</h3>
+                            <p class="text-gray-600 mt-1">Harga: ${formatRupiah(p.price)}</p>
+                            <p class="text-sm text-gray-500">Stok: ${p.stock}</p>
+                            <button data-id="${p.id}" class="edit-product-btn mt-4 w-full bg-yellow-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-yellow-600 transition duration-300">Ubah Harga/Stok</button>
+                        </div>
+                    `;
+                    productList.appendChild(productCard);
+                });
+            }
+
+            // Render pesanan untuk penjual
+            function renderVendorOrders() {
+                const orderList = document.getElementById('vendor-order-list');
+                orderList.innerHTML = '';
+                const vendorOrders = orders.filter(order => 
+                    order.items.some(item => item.seller === currentUser.username)
+                );
+
+                if (vendorOrders.length === 0) {
+                    orderList.innerHTML = '<p class="text-gray-500">Belum ada pesanan masuk.</p>';
+                    return;
+                }
+                
+                vendorOrders.forEach(order => {
+                    const orderDiv = document.createElement('div');
+                    orderDiv.className = 'border-b py-4';
+                    
+                    let itemsHtml = order.items
+                        .filter(item => item.seller === currentUser.username)
+                        .map(item => `<li>${item.quantity}x ${item.name}</li>`).join('');
+
+                    orderDiv.innerHTML = `
+                        <p class="font-semibold">Pesanan dari: ${order.user}</p>
+                        <ul class="list-disc pl-5 text-gray-600 mt-2">${itemsHtml}</ul>
+                    `;
+                    orderList.appendChild(orderDiv);
+                });
+            }
+
+            // Render dashboard untuk admin
+            function renderAdminDashboard() {
+                const productList = document.getElementById('admin-product-list');
+                productList.innerHTML = '';
+                
+                products.forEach(p => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'bg-white rounded-lg shadow-md overflow-hidden';
+                    productCard.innerHTML = `
+                        <img src="${p.image}" alt="${p.name}" class="card-img">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold">${p.name}</h3>
+                            <p class="text-gray-600 mt-1">${formatRupiah(p.price)}</p>
+                            <p class="text-sm text-gray-500">Stok: ${p.stock}</p>
+                            <p class="text-xs text-blue-500 mt-2 font-medium">Penjual: ${p.seller}</p>
+                        </div>
+                    `;
+                    productList.appendChild(productCard);
+                });
+
+                const totalSales = orders.reduce((sum, order) => sum + order.total, 0);
+                const totalProfit = totalSales * 0.10;
+
+                document.getElementById('admin-total-sales').textContent = formatRupiah(totalSales);
+                document.getElementById('admin-total-profit').textContent = formatRupiah(totalProfit);
+            }
+            
+            // --- LOGIKA KERANJANG & PEMBAYARAN ---
+
+            // Menambah produk ke keranjang
+            document.getElementById('student-product-list').addEventListener('click', (e) => {
+                if (e.target.classList.contains('add-to-cart-btn')) {
+                    const productId = parseInt(e.target.dataset.id);
+                    const product = products.find(p => p.id === productId);
+
+                    const cartItem = cart.find(item => item.id === productId);
+                    if (cartItem) {
+                        if (cartItem.quantity < product.stock) {
+                            cartItem.quantity++;
+                        } else {
+                            alert('Stok tidak mencukupi!');
+                        }
+                    } else {
+                        cart.push({ ...product, quantity: 1 });
+                    }
+                    updateCartView();
+                }
+            });
+
+            // Update tampilan keranjang (jumlah & modal)
+            function updateCartView() {
+                const cartCount = document.getElementById('cart-count');
+                const cartItems = document.getElementById('cart-items');
+                const cartTotal = document.getElementById('cart-total');
+
+                cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartItems.innerHTML = '';
+                let total = 0;
+
+                if (cart.length === 0) {
+                    cartItems.innerHTML = '<p class="text-gray-500">Keranjang Anda kosong.</p>';
+                } else {
+                    cart.forEach(item => {
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'flex justify-between items-center mb-2';
+                        itemDiv.innerHTML = `
+                            <span>${item.name} (x${item.quantity})</span>
+                            <span>${formatRupiah(item.price * item.quantity)}</span>
+                        `;
+                        cartItems.appendChild(itemDiv);
+                        total += item.price * item.quantity;
+                    });
+                }
+                cartTotal.textContent = formatRupiah(total);
+            }
+
+            // Buka/Tutup Modal Keranjang
+            document.getElementById('cart-button').addEventListener('click', () => {
+                updateCartView();
+                cartModal.classList.remove('hidden');
+            });
+            document.getElementById('close-cart-button').addEventListener('click', () => {
+                cartModal.classList.add('hidden');
+            });
+
+            // Proses Checkout
+            document.getElementById('checkout-button').addEventListener('click', () => {
+                if (cart.length === 0) {
+                    alert('Keranjang Anda kosong!');
+                    return;
+                }
+
+                // Buat pesanan baru
+                const newOrder = {
+                    id: orders.length + 1,
+                    user: currentUser.username,
+                    items: [...cart],
+                    total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                    status: 'paid'
+                };
+                orders.push(newOrder);
+
+                // Kurangi stok produk
+                cart.forEach(cartItem => {
+                    const product = products.find(p => p.id === cartItem.id);
+                    if (product) {
+                        product.stock -= cartItem.quantity;
+                    }
+                });
+
+                // Reset keranjang dan update tampilan
+                alert('Pembayaran berhasil! Pesanan Anda sedang diproses.');
+                cart = [];
+                cartModal.classList.add('hidden');
+                updateCartView();
+                renderStudentProducts();
+            });
+
+            // --- LOGIKA PENJUAL ---
+            
+            // Buka modal edit produk
+            document.getElementById('vendor-product-list').addEventListener('click', (e) => {
+                if (e.target.classList.contains('edit-product-btn')) {
+                    const productId = parseInt(e.target.dataset.id);
+                    const product = products.find(p => p.id === productId);
+                    
+                    document.getElementById('edit-product-id').value = product.id;
+                    document.getElementById('edit-product-price').value = product.price;
+                    document.getElementById('edit-product-stock').value = product.stock;
+
+                    editProductModal.classList.remove('hidden');
+                }
+            });
+
+            // Tutup modal edit produk
+            document.getElementById('close-edit-modal-button').addEventListener('click', () => {
+                editProductModal.classList.add('hidden');
+            });
+
+            // Simpan perubahan produk
+            document.getElementById('edit-product-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = parseInt(document.getElementById('edit-product-id').value);
+                const price = parseInt(document.getElementById('edit-product-price').value);
+                const stock = parseInt(document.getElementById('edit-product-stock').value);
+
+                const product = products.find(p => p.id === id);
+                if (product) {
+                    product.price = price;
+                    product.stock = stock;
+                }
+
+                editProductModal.classList.add('hidden');
+                renderVendorProducts();
+                alert('Produk berhasil diperbarui!');
+            });
+            
+            // --- INISIALISASI APLIKASI ---
+            updateView();
+        });
+    </script>
+
+</body>
+</html>
